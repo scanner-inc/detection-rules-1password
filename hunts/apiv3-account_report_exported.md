@@ -33,7 +33,7 @@ action="report.export"
     count() as eventCount
     by actor.id, actor.email, context.location.ip_address, context.account.id
 | lookup(prior_exporters, actor.id, actor.id, "baseline" as right)
-| where not baseline.priorEvents: *
+| where not baseline.actor.id: *
 ```
 
 ## Tuning

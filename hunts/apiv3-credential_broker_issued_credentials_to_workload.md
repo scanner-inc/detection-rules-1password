@@ -37,7 +37,7 @@ action="vault-item.broker"
     count() as eventCount
     by workload_vault, actor.id, vault_id, context.account.id
 | lookup(prior_pairs, workload_vault, workload_vault, "baseline" as right)
-| where not baseline.priorEvents: *
+| where not baseline.workload_vault: *
 ```
 
 ## Tuning

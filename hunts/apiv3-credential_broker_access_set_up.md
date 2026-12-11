@@ -33,7 +33,7 @@ action=("credential-broker.grant.create" "credential-broker.configuration.create
     count() as eventCount
     by actor.id, actor.email, action, context.account.id
 | lookup(prior_actors, actor.id, actor.id, "baseline" as right)
-| where not baseline.priorEvents: *
+| where not baseline.actor.id: *
 ```
 
 ## Tuning

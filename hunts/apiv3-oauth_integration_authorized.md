@@ -37,7 +37,7 @@ action="oauth-grant.create"
     count() as eventCount
     by account_client, client_id, actor.email, context.account.id
 | lookup(prior_clients, account_client, account_client, "baseline" as right)
-| where not baseline.priorEvents: *
+| where not baseline.account_client: *
 ```
 
 ## Tuning

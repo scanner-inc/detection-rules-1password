@@ -39,7 +39,7 @@ not targets[*].item_share.recipient=('*@example.com' '*@example.org')
     count() as eventCount
     by recipient, actor.email, context.account.id
 | lookup(prior_recipients, recipient, recipient, "baseline" as right)
-| where not baseline.priorEvents: *
+| where not baseline.recipient: *
 ```
 
 ## Tuning
