@@ -24,7 +24,7 @@ severity: High
 query_text: |-
   context.account.id:*
   action="invitation.create"
-  not targets[*].invitation.email:('*@example.com' '*@example.org')
+  not targets[*].invitation.email=('*@example.com' '*@example.org')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
