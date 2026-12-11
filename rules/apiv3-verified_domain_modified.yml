@@ -1,0 +1,54 @@
+# schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
+name: apiv3-1Password Verified Domain Modified
+enabled: Staging
+description: |-
+  Detects a verified domain being added, updated or removed. Verified domains control which email addresses the account trusts, so changing them can let an attacker bring in accounts they control.
+
+  ## Data
+  Reads 1Password Events API v3 audit events (the unified audit log). The `context.account.id:*` line scopes the rule to v3 events.
+
+  ## False Positives
+  - A planned domain change, such as adding a domain after an acquisition
+
+  ## References
+  - https://www.1password.dev/events-api/v3/audit-events
+  - https://github.com/1Password/1password-secops-detections/blob/main/epm/detections/accounts/verified_domain_modified.yml
+
+  Migrated from 1Password SecOps Sigma rule `4ae9a1fa-ce86-4d22-898c-d18e93770c74` (1Password Verified Domain Modified).
+severity: High
+query_text: |-
+  context.account.id:*
+  action=("account.verified-domain.create" "account.verified-domain.update" "account.verified-domain.delete")
+  | stats
+      min(@scnr.datetime) as firstTime,
+      max(@scnr.datetime) as lastTime,
+      count() as eventCount
+      by actor.email, actor.id, action, context.location.ip_address, context.account.id
+time_range_s: 300
+run_frequency_s: 60
+event_sink_keys:
+  - high_severity_alerts
+tags:
+  - source.1password
+  - tactics.ta0005.defense_evasion
+  - tactics.ta0004.privilege_escalation
+  - techniques.t1484.domain_policy_modification
+tests:
+  - name: Fires on account.verified-domain.create
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"account.verified-domain.create","category":"account","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"verified-domain","id":"DOMAIN-1","verified_domain":{"id":"DOMAIN-1","domain":"example.net"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on account.verified-domain.delete
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"account.verified-domain.delete","category":"account","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"verified-domain","id":"DOMAIN-1","verified_domain":{"id":"DOMAIN-1","domain":"example.net"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Does not fire on account.verified-domain.verify
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"account.verified-domain.verify","category":"account","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"verified-domain","id":"DOMAIN-1","verified_domain":{"id":"DOMAIN-1","domain":"example.net"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false

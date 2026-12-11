@@ -1,0 +1,66 @@
+# schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
+name: apiv3-1Password Item Shared or Exported from Sensitive Vault
+enabled: Staging
+description: |-
+  Detects an item being shared or exported, or a whole vault exported, from a vault that holds your most sensitive secrets. A share link or export puts those secrets outside the vault's access controls.
+
+  ## Configuration
+  This rule ships with example values that never match real data. Before you promote it to Active, replace them in `query_text`:
+  - `example-sensitive-vault-id-1`, `example-sensitive-vault-id-2`: replace with the IDs of the vaults that hold your most sensitive secrets.
+
+  ## Data
+  Reads 1Password Events API v3 audit events (the unified audit log). The `context.account.id:*` line scopes the rule to v3 events.
+
+  ## False Positives
+  - A vault member sharing an item with a colleague for planned work, such as a credential rotation
+
+  ## References
+  - https://www.1password.dev/events-api/v3/audit-events
+  - https://github.com/1Password/1password-secops-detections/blob/main/epm/detections/vault_item_usage/sensitive_vault_item_shared_or_exported.yml
+
+  Migrated from 1Password SecOps Sigma rule `77e96035-6b65-4048-8743-940e2f941eca` (1Password Item Shared or Exported from Sensitive Vault).
+severity: High
+query_text: |-
+  context.account.id:*
+  action=("vault-item.share" "vault-item.share.create" "vault-item.export" "vault.export")
+  targets[*].vault.id=("example-sensitive-vault-id-1" "example-sensitive-vault-id-2")
+  | stats
+      min(@scnr.datetime) as firstTime,
+      max(@scnr.datetime) as lastTime,
+      count() as eventCount
+      by actor.email, actor.id, action, context.location.ip_address, context.account.id
+time_range_s: 300
+run_frequency_s: 60
+event_sink_keys:
+  - high_severity_alerts
+tags:
+  - source.1password
+  - tactics.ta0010.exfiltration
+  - tactics.ta0006.credential_access
+  - techniques.t1567.exfiltration_over_web_service
+  - techniques.t1555.credentials_from_password_stores
+tests:
+  - name: Fires on vault-item.share
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault-item.share","category":"vault-item","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on vault.export
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.export","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Does not fire on vault-item.fill
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault-item.fill","category":"vault-item","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not fire for another vault
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.export","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"VAULT-OTHER","vault":{"id":"VAULT-OTHER"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
