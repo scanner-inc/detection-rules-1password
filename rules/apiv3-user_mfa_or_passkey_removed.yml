@@ -18,7 +18,7 @@ description: |-
 severity: Medium
 query_text: |-
   context.account.id:*
-  action=("user.mfa.disable" "user.passkey.delete")
+  action=('user.mfa.disable' 'user.passkey.delete')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,

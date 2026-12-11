@@ -24,12 +24,21 @@ description: |-
 severity: High
 query_text: |-
   context.account.id:*
-  action=("vault.access.grant" "vault.access.update")
-  targets[*].vault.id=("example-sensitive-vault-id-1" "example-sensitive-vault-id-2")
+  action=('vault.access.grant' 'vault.access.update')
+  targets[*].vault.id=('example-sensitive-vault-id-1' 'example-sensitive-vault-id-2')
   (
-    (diff.new_value.aclDescription**="manage" not diff.old_value.aclDescription**="manage")
-    or (diff.new_value.aclDescription**="export" not diff.old_value.aclDescription**="export")
-    or (diff.new_value.aclDescription**="reveal-password" not diff.old_value.aclDescription**="reveal-password")
+    (
+      (diff.new_value.aclDescription='manage' or diff.new_value.aclDescription[*]='manage')
+      not (diff.old_value.aclDescription='manage' or diff.old_value.aclDescription[*]='manage')
+    )
+    or (
+      (diff.new_value.aclDescription='export' or diff.new_value.aclDescription[*]='export')
+      not (diff.old_value.aclDescription='export' or diff.old_value.aclDescription[*]='export')
+    )
+    or (
+      (diff.new_value.aclDescription='reveal-password' or diff.new_value.aclDescription[*]='reveal-password')
+      not (diff.old_value.aclDescription='reveal-password' or diff.old_value.aclDescription[*]='reveal-password')
+    )
   )
   | stats
       min(@scnr.datetime) as firstTime,

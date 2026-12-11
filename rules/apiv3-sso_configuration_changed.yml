@@ -18,7 +18,7 @@ description: |-
 severity: High
 query_text: |-
   context.account.id:*
-  action=("sso-settings.enable" "sso-settings.disable" "sso-settings.update")
+  action=('sso-settings.enable' 'sso-settings.disable' 'sso-settings.update')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
@@ -39,6 +39,12 @@ tests:
     dataset_format: RawJson
     dataset_inline: |
       {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"sso-settings.enable","category":"sso-settings","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"sso-settings","id":"SSO-1","sso_settings":{"id":"SSO-1","provider":"okta"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on sso-settings.disable
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"sso-settings.disable","category":"sso-settings","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"sso-settings","id":"SSO-1","sso_settings":{"id":"SSO-1","provider":"okta"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Fires on sso-settings.update
     now_timestamp: "2026-12-01T00:10:00.000Z"

@@ -19,7 +19,7 @@ description: |-
 severity: Medium
 query_text: |-
   context.account.id:*
-  action=("oauth-app.create" "oauth-app.update" "oauth-app.oauth-client-credentials.update")
+  action=('oauth-app.create' 'oauth-app.update' 'oauth-app.oauth-client-credentials.update')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
@@ -39,6 +39,12 @@ tests:
     dataset_format: RawJson
     dataset_inline: |
       {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"oauth-app.create","category":"oauth-app","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"oauth-app","id":"APP-1","oauth_app":{"id":"APP-1","name":"Integration"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on oauth-app.update
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"oauth-app.update","category":"oauth-app","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"oauth-app","id":"APP-1","oauth_app":{"id":"APP-1","name":"Integration"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Fires on oauth-app.oauth-client-credentials.update
     now_timestamp: "2026-12-01T00:10:00.000Z"

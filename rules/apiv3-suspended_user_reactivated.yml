@@ -19,7 +19,7 @@ description: |-
 severity: Low
 query_text: |-
   context.account.id:*
-  action="user.reactivate"
+  action='user.reactivate'
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,

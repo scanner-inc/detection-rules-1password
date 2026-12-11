@@ -19,12 +19,12 @@ description: |-
 severity: High
 query_text: |-
   context.account.id:*
-  action=("vault-item.share" "vault-item.share.create")
+  action=('vault-item.share' 'vault-item.share.create')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
       count() as itemsShared
-      by actor.email, context.account.id
+      by actor.email
   | where itemsShared > 10
 time_range_s: 3600
 run_frequency_s: 300
@@ -36,8 +36,6 @@ alert_template:
     - label: User
       value: "{{@alert.results_table.rows[0].actor.email}}"
       use_for_dedup: true
-    - label: Account
-      value: "{{@alert.results_table.rows[0].context.account.id}}"
 tags:
   - source.1password
   - tactics.ta0010.exfiltration

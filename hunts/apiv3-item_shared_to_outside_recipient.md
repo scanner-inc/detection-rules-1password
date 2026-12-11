@@ -20,8 +20,8 @@ let prior_recipients = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
   context.account.id:*
-  action="vault-item.share.create"
-  targets[*].item_share.recipient_type="email"
+  action='vault-item.share.create'
+  targets[*].item_share.recipient_type='email'
   not targets[*].item_share.recipient=('*@example.com' '*@example.org')
   | eval recipient = coalesce(`targets[0].item_share.recipient`, `targets[1].item_share.recipient`, `targets[2].item_share.recipient`)
   | stats count() as priorEvents by recipient
@@ -29,8 +29,8 @@ let prior_recipients = {{
 
 @index=1password_v3
 context.account.id:*
-action="vault-item.share.create"
-targets[*].item_share.recipient_type="email"
+action='vault-item.share.create'
+targets[*].item_share.recipient_type='email'
 not targets[*].item_share.recipient=('*@example.com' '*@example.org')
 | eval recipient = coalesce(`targets[0].item_share.recipient`, `targets[1].item_share.recipient`, `targets[2].item_share.recipient`)
 | stats

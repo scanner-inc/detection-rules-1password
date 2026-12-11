@@ -18,7 +18,7 @@ description: |-
 severity: Medium
 query_text: |-
   context.account.id:*
-  action=("policy-template.override.allow" "policy-template.policy.remove" "policy-template.child-account.remove" "policy-template.delete")
+  action=('policy-template.override.allow' 'policy-template.policy.remove' 'policy-template.child-account.remove' 'policy-template.delete')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
@@ -38,6 +38,18 @@ tests:
     dataset_format: RawJson
     dataset_inline: |
       {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy-template.override.allow","category":"policy-template","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"policy-template","id":"TPL-1","policy_template":{"id":"TPL-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on policy-template.policy.remove
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy-template.policy.remove","category":"policy-template","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"policy-template","id":"TPL-1","policy_template":{"id":"TPL-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on policy-template.child-account.remove
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy-template.child-account.remove","category":"policy-template","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"policy-template","id":"TPL-1","policy_template":{"id":"TPL-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Fires on policy-template.delete
     now_timestamp: "2026-12-01T00:10:00.000Z"

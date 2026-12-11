@@ -23,7 +23,7 @@ description: |-
 severity: High
 query_text: |-
   context.account.id:*
-  action=("user.recovery.complete" "email-change.complete" "user.secret-key.update" "device.create" "user.trusted-device.enroll" "vault-item.export" "vault.export")
+  action=('user.recovery.complete' 'email-change.complete' 'user.secret-key.update' 'device.create' 'user.trusted-device.enroll' 'vault-item.export' 'vault.export')
   | eval
       is_change = if(action == "user.recovery.complete" or action == "email-change.complete" or action == "user.secret-key.update", 1, 0),
       is_device = if(action == "device.create" or action == "user.trusted-device.enroll", 1, 0),

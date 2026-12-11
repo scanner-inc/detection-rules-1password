@@ -18,14 +18,14 @@ description: |-
 severity: Medium
 query_text: |-
   context.account.id:*
-  action=("policy.update" "policy.vault-default-permissions.update")
+  action=('policy.update' 'policy.vault-default-permissions.update')
   (
-    (diff.type="policy-restrict-failed-login-attempts-change" diff.old_value.enabled="true" diff.new_value.enabled="false")
-    or (diff.type="policy-account-password-change" diff.new_value.passwordType="minimum" diff.old_value.passwordType:* not diff.old_value.passwordType="minimum")
-    or (diff.type="policy-phishing-detection-change" diff.old_value.enabled="true" diff.new_value.enabled="false")
-    or (diff.type="policy-item-sharing-change" diff.new_value.sharingPermissions="anyone" diff.old_value.sharingPermissions:* not diff.old_value.sharingPermissions="anyone")
-    or (diff.type="policy-vault-default-permissions-change" diff.old_value.enforced="true" diff.new_value.enforced="false")
-    or (diff.type="policy-security-settings-presets-change" diff.old_value.enabled="true" diff.new_value.enabled="false")
+    (diff.type='policy-restrict-failed-login-attempts-change' diff.old_value.enabled='true' diff.new_value.enabled='false')
+    or (diff.type='policy-account-password-change' diff.new_value.passwordType='minimum' diff.old_value.passwordType:* not diff.old_value.passwordType='minimum')
+    or (diff.type='policy-phishing-detection-change' diff.old_value.enabled='true' diff.new_value.enabled='false')
+    or (diff.type='policy-item-sharing-change' diff.new_value.sharingPermissions='anyone' diff.old_value.sharingPermissions:* not diff.old_value.sharingPermissions='anyone')
+    or (diff.type='policy-vault-default-permissions-change' diff.old_value.enforced='true' diff.new_value.enforced='false')
+    or (diff.type='policy-security-settings-presets-change' diff.old_value.enabled='true' diff.new_value.enabled='false')
   )
   | stats
       min(@scnr.datetime) as firstTime,

@@ -21,8 +21,8 @@ let sa_baseline = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
   context.account.id:*
-  actor.type="service-account"
-  action=("vault-item.create" "vault-item.update" "vault-item.share")
+  actor.type='service-account'
+  action=('vault-item.create' 'vault-item.update' 'vault-item.share')
   | eval hour = math.floor(@scnr.time_ns / hour_ns)
   | stats count() as actions by actor.id, hour
   | stats
@@ -34,8 +34,8 @@ let sa_baseline = {{
 
 @index=1password_v3
 context.account.id:*
-actor.type="service-account"
-action=("vault-item.create" "vault-item.update" "vault-item.share")
+actor.type='service-account'
+action=('vault-item.create' 'vault-item.update' 'vault-item.share')
 | eval
     hour = math.floor(@scnr.time_ns / hour_ns),
     is_share = if(action == "vault-item.share", 1, 0)

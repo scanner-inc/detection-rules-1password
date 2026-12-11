@@ -18,7 +18,7 @@ description: |-
 severity: Medium
 query_text: |-
   context.account.id:*
-  action=("sso-settings.group.add" "sso-settings.group.delete")
+  action=('sso-settings.group.add' 'sso-settings.group.delete')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,

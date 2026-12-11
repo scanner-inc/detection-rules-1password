@@ -18,12 +18,12 @@ description: |-
 severity: Medium
 query_text: |-
   context.account.id:*
-  action=("vault.delete" "vault.purge" "vault-item.purge" "vault.access.revoke" "group.delete")
+  action=('vault.delete' 'vault.purge' 'vault-item.purge' 'vault.access.revoke' 'group.delete')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
       count() as destructiveActions
-      by actor.email, context.account.id
+      by actor.email
   | where destructiveActions >= 10
 time_range_s: 3600
 run_frequency_s: 300
@@ -35,8 +35,6 @@ alert_template:
     - label: Actor
       value: "{{@alert.results_table.rows[0].actor.email}}"
       use_for_dedup: true
-    - label: Account
-      value: "{{@alert.results_table.rows[0].context.account.id}}"
 tags:
   - source.1password
   - tactics.ta0040.impact

@@ -20,7 +20,7 @@ let prior_pairs = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
   context.account.id:*
-  action="vault-item.broker"
+  action='vault-item.broker'
   | eval vault_id = coalesce(`targets[0].vault.id`, `targets[1].vault.id`, `targets[2].vault.id`)
   | eval workload_vault = str.concat(str.concat(coalesce(actor.id, ""), "|"), coalesce(vault_id, ""))
   | stats count() as priorEvents by workload_vault
@@ -28,7 +28,7 @@ let prior_pairs = {{
 
 @index=1password_v3
 context.account.id:*
-action="vault-item.broker"
+action='vault-item.broker'
 | eval vault_id = coalesce(`targets[0].vault.id`, `targets[1].vault.id`, `targets[2].vault.id`)
 | eval workload_vault = str.concat(str.concat(coalesce(actor.id, ""), "|"), coalesce(vault_id, ""))
 | stats

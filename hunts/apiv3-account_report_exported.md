@@ -20,13 +20,13 @@ let prior_exporters = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
   context.account.id:*
-  action="report.export"
+  action='report.export'
   | stats count() as priorEvents by actor.id
 }};
 
 @index=1password_v3
 context.account.id:*
-action="report.export"
+action='report.export'
 | stats
     min(@scnr.datetime) as firstTime,
     max(@scnr.datetime) as lastTime,

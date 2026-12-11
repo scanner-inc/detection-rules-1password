@@ -19,12 +19,12 @@ severity: High
 query_text: |-
   context.account.id:*
   (
-    action=("account.mfa.disable" "duo-settings.duo.disable")
+    action=('account.mfa.disable' 'duo-settings.duo.disable')
     or (
-      action="policy.update"
-      diff.type="policy-mfa-change"
-      diff.old_value.enforce2fa="true"
-      diff.new_value.enforce2fa="false"
+      action='policy.update'
+      diff.type='policy-mfa-change'
+      diff.old_value.enforce2fa='true'
+      diff.new_value.enforce2fa='false'
     )
   )
   | stats

@@ -20,13 +20,13 @@ let prior_actors = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
   context.account.id:*
-  action=("credential-broker.grant.create" "credential-broker.configuration.create" "machine-identity.workload.create" "machine-identity.delegation.create")
+  action=('credential-broker.grant.create' 'credential-broker.configuration.create' 'machine-identity.workload.create' 'machine-identity.delegation.create')
   | stats count() as priorEvents by actor.id
 }};
 
 @index=1password_v3
 context.account.id:*
-action=("credential-broker.grant.create" "credential-broker.configuration.create" "machine-identity.workload.create" "machine-identity.delegation.create")
+action=('credential-broker.grant.create' 'credential-broker.configuration.create' 'machine-identity.workload.create' 'machine-identity.delegation.create')
 | stats
     min(@scnr.datetime) as firstTime,
     max(@scnr.datetime) as lastTime,

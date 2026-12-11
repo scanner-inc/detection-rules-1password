@@ -21,7 +21,7 @@ let ip_baseline = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
   context.account.id:*
-  action=("vault-item.concealed-field.reveal" "vault-item.export")
+  action=('vault-item.concealed-field.reveal' 'vault-item.export')
   | eval
       item_id = coalesce(`targets[0].vault_item.id`, `targets[1].vault_item.id`, `targets[2].vault_item.id`),
       bucket = math.floor(@scnr.time_ns / bucket_ns)
@@ -36,7 +36,7 @@ let ip_baseline = {{
 
 @index=1password_v3
 context.account.id:*
-action=("vault-item.concealed-field.reveal" "vault-item.export")
+action=('vault-item.concealed-field.reveal' 'vault-item.export')
 | eval
     item_id = coalesce(`targets[0].vault_item.id`, `targets[1].vault_item.id`, `targets[2].vault_item.id`),
     bucket = math.floor(@scnr.time_ns / bucket_ns)

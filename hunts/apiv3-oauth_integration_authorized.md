@@ -20,7 +20,7 @@ let prior_clients = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-90 * seconds_per_day)), start])
   @index=1password_v3
   context.account.id:*
-  action="oauth-grant.create"
+  action='oauth-grant.create'
   | eval client_id = coalesce(`targets[0].oauth_grant.client_id`, `targets[1].oauth_grant.client_id`, `targets[2].oauth_grant.client_id`)
   | eval account_client = str.concat(str.concat(coalesce(context.account.id, ""), "|"), coalesce(client_id, ""))
   | stats count() as priorEvents by account_client
@@ -28,7 +28,7 @@ let prior_clients = {{
 
 @index=1password_v3
 context.account.id:*
-action="oauth-grant.create"
+action='oauth-grant.create'
 | eval client_id = coalesce(`targets[0].oauth_grant.client_id`, `targets[1].oauth_grant.client_id`, `targets[2].oauth_grant.client_id`)
 | eval account_client = str.concat(str.concat(coalesce(context.account.id, ""), "|"), coalesce(client_id, ""))
 | stats

@@ -22,10 +22,10 @@ description: |-
 severity: High
 query_text: |-
   context.account.id:*
-  action="api-access-token.api.create"
-  targets[*].oidc_standard_claims.iss="https://token.actions.githubusercontent.com"
+  action='api-access-token.api.create'
+  targets[*].oidc_standard_claims.iss='https://token.actions.githubusercontent.com'
   targets[*].github_actions_claims.repository_owner:*
-  not targets[*].github_actions_claims.repository_owner=("example-github-org")
+  not targets[*].github_actions_claims.repository_owner=('example-github-org')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
@@ -57,4 +57,10 @@ tests:
     dataset_format: RawJson
     dataset_inline: |
       {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"api-access-token.api.create","category":"api-access-token","actor":{"id":"WORKLOAD-1","type":"workload","name":"System"},"targets":[{"type":"oidc-standard-claims","id":"TOKEN-1","oidc_standard_claims":{"id":"TOKEN-1","iss":"https://token.actions.githubusercontent.com","sub":"repo:x/y:ref:refs/heads/main"}},{"type":"github-actions-claims","id":"TOKEN-1","github_actions_claims":{"id":"TOKEN-1","repository_owner":"example-github-org","repository":"example-github-org/deploy"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not fire for your organization in different letter case
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"api-access-token.api.create","category":"api-access-token","actor":{"id":"WORKLOAD-1","type":"workload","name":"System"},"targets":[{"type":"oidc-standard-claims","id":"TOKEN-1","oidc_standard_claims":{"id":"TOKEN-1","iss":"https://token.actions.githubusercontent.com","sub":"repo:x/y:ref:refs/heads/main"}},{"type":"github-actions-claims","id":"TOKEN-1","github_actions_claims":{"id":"TOKEN-1","repository_owner":"Example-GitHub-Org","repository":"Example-GitHub-Org/deploy"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: false

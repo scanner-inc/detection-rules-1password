@@ -47,6 +47,13 @@ v3 events carry `context.account.id`, and v1/v2 events don't, so every `apiv3-` 
 `context.account.id:*`. If your index rule gives v3 data its own `@scnr.source_type`, you can replace that
 line with the source type filter.
 
+Set the timestamp field of the index rule that holds v3 data to `create_time`, the time the event happened.
+Scanner's 1Password index rule defaults to `.timestamp`, a v1/v2 field that v3 events don't have, and the
+rules' time windows depend on the event time.
+
+Like Sigma, the rules match values without regard to letter case (`field='value'`), so `Admin@Example.com`
+matches `admin@example.com` and GitHub organization names match in any case.
+
 v3 events list affected objects in a `targets` array. The rules match any element of it with
 `targets[*].<type>.<field>`, for example `targets[*].vault.id`.
 

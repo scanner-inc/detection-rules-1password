@@ -18,7 +18,7 @@ description: |-
 severity: Medium
 query_text: |-
   context.account.id:*
-  action="account.firewall-rules.update"
+  action='account.firewall-rules.update'
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,

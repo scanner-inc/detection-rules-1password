@@ -22,8 +22,8 @@ description: |-
 severity: Critical
 query_text: |-
   context.account.id:*
-  action=("vault-item.export" "vault-item.share")
-  targets[*].vault_item.id=("example-break-glass-item-id-1")
+  action=('vault-item.export' 'vault-item.share')
+  targets[*].vault_item.id=('example-break-glass-item-id-1')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,

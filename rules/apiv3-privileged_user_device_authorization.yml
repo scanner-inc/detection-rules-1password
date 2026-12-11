@@ -24,8 +24,8 @@ description: |-
 severity: Medium
 query_text: |-
   context.account.id:*
-  action=("device.create" "device.update" "device.reauth" "user.trusted-device.enroll")
-  targets[*].user.email=("owner@example.com" "admin@example.com")
+  action=('device.create' 'device.update' 'device.reauth' 'user.trusted-device.enroll')
+  targets[*].user.email=('owner@example.com' 'admin@example.com')
   | stats
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
@@ -46,6 +46,18 @@ tests:
     dataset_format: RawJson
     dataset_inline: |
       {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"device.create","category":"device","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-9","user":{"id":"USER-9","email":"admin@example.com"}},{"type":"device","id":"DEVICE-1","device":{"id":"DEVICE-1","name":"MacBook"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on device.update
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"device.update","category":"device","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-9","user":{"id":"USER-9","email":"admin@example.com"}},{"type":"device","id":"DEVICE-1","device":{"id":"DEVICE-1","name":"MacBook"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on device.reauth
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"device.reauth","category":"device","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-9","user":{"id":"USER-9","email":"admin@example.com"}},{"type":"device","id":"DEVICE-1","device":{"id":"DEVICE-1","name":"MacBook"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Fires on user.trusted-device.enroll
     now_timestamp: "2026-12-01T00:10:00.000Z"
