@@ -46,6 +46,7 @@ query_text: |-
   | where in_order = 1
 time_range_s: 14400
 run_frequency_s: 60
+alert_per_row: true
 event_sink_keys:
   - high_severity_alerts
 dedup_window_s: 14400

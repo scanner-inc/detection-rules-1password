@@ -28,6 +28,7 @@ query_text: |-
   | where itemsShared > 10
 time_range_s: 3600
 run_frequency_s: 300
+alert_per_row: true
 event_sink_keys:
   - high_severity_alerts
 dedup_window_s: 3600
