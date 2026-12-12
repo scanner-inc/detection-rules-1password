@@ -19,6 +19,7 @@ let start = timerange.start(@@timerange);
 let prior_recipients = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
+  @scnr.source_type:'1password'
   context.account.id:*
   action='vault-item.share.create'
   targets[*].item_share.recipient_type='email'
@@ -28,6 +29,7 @@ let prior_recipients = {{
 }};
 
 @index=1password_v3
+@scnr.source_type:'1password'
 context.account.id:*
 action='vault-item.share.create'
 targets[*].item_share.recipient_type='email'

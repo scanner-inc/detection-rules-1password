@@ -20,6 +20,7 @@ let bucket_ns = 30 * 60 * 1000 * 1000 * 1000;
 let ip_baseline = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
+  @scnr.source_type:'1password'
   context.account.id:*
   action=('vault-item.concealed-field.reveal' 'vault-item.export')
   | eval
@@ -35,6 +36,7 @@ let ip_baseline = {{
 }};
 
 @index=1password_v3
+@scnr.source_type:'1password'
 context.account.id:*
 action=('vault-item.concealed-field.reveal' 'vault-item.export')
 | eval

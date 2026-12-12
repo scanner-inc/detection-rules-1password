@@ -5,7 +5,7 @@ description: |-
   Detects an account policy being weakened: failed sign-in restrictions turned off, the account password policy lowered to minimum, phishing detection turned off, item sharing opened to anyone, enforced vault default permissions turned off, or a security settings preset turned off.
 
   ## Data
-  Reads 1Password Events API v3 audit events (the unified audit log). The `context.account.id:*` line scopes the rule to v3 events.
+  Reads 1Password Events API v3 audit events (the unified audit log). `@scnr.source_type:'1password'` limits the rule to 1Password logs, and `context.account.id:*` to v3 events.
 
   ## False Positives
   - IT or security administrators deliberately changing a policy
@@ -17,6 +17,7 @@ description: |-
   Migrated from 1Password SecOps Sigma rule `2875ebb9-a9fb-46e3-b82a-dffc0430fb03` (1Password Account Security Policy Weakened). The Sigma rule also tags MITRE ATT&CK T1685, which Scanner's tag list does not include yet, so the closest Scanner tags are used.
 severity: Medium
 query_text: |-
+  @scnr.source_type:'1password'
   context.account.id:*
   action=('policy.update' 'policy.vault-default-permissions.update')
   (
@@ -45,35 +46,65 @@ tests:
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-restrict-failed-login-attempts-change","old_value":{"enabled":true},"new_value":{"enabled":false}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-restrict-failed-login-attempts-change","old_value":{"enabled":true},"new_value":{"enabled":false}}}
     expected_detection_result: true
   - name: Fires when the password policy drops to minimum
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-account-password-change","old_value":{"passwordType":"strong"},"new_value":{"passwordType":"minimum"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-account-password-change","old_value":{"passwordType":"strong"},"new_value":{"passwordType":"minimum"}}}
     expected_detection_result: true
   - name: Fires when item sharing opens to anyone
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-item-sharing-change","old_value":{"sharingPermissions":"org"},"new_value":{"sharingPermissions":"anyone"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-item-sharing-change","old_value":{"sharingPermissions":"org"},"new_value":{"sharingPermissions":"anyone"}}}
     expected_detection_result: true
   - name: Fires when vault default permissions stop being enforced
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.vault-default-permissions.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-vault-default-permissions-change","old_value":{"enforced":true},"new_value":{"enforced":false}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.vault-default-permissions.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-vault-default-permissions-change","old_value":{"enforced":true},"new_value":{"enforced":false}}}
     expected_detection_result: true
   - name: Does not fire when phishing detection is turned on
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-phishing-detection-change","old_value":{"enabled":false},"new_value":{"enabled":true}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-phishing-detection-change","old_value":{"enabled":false},"new_value":{"enabled":true}}}
     expected_detection_result: false
   - name: Does not fire when the password policy stays at minimum
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-account-password-change","old_value":{"passwordType":"minimum"},"new_value":{"passwordType":"minimum"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-account-password-change","old_value":{"passwordType":"minimum"},"new_value":{"passwordType":"minimum"}}}
+    expected_detection_result: false
+  - name: Fires when phishing detection is turned off
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-phishing-detection-change","old_value":{"enabled":true},"new_value":{"enabled":false}}}
+    expected_detection_result: true
+  - name: Fires when security setting presets are turned off
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-security-settings-presets-change","old_value":{"enabled":true},"new_value":{"enabled":false}}}
+    expected_detection_result: true
+  - name: Does not fire when failed sign-in restrictions are turned on
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-restrict-failed-login-attempts-change","old_value":{"enabled":false},"new_value":{"enabled":true}}}
+    expected_detection_result: false
+  - name: Does not fire when sharing was already open to anyone
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-item-sharing-change","old_value":{"sharingPermissions":"anyone"},"new_value":{"sharingPermissions":"anyone"}}}
+    expected_detection_result: false
+  - name: Does not fire on another log source
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"aws:cloudtrail"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"policy.update","category":"policy","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}},"diff":{"type":"policy-restrict-failed-login-attempts-change","old_value":{"enabled":true},"new_value":{"enabled":false}}}
     expected_detection_result: false

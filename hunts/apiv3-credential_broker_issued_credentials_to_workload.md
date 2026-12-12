@@ -19,6 +19,7 @@ let start = timerange.start(@@timerange);
 let prior_pairs = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
+  @scnr.source_type:'1password'
   context.account.id:*
   action='vault-item.broker'
   | eval vault_id = coalesce(`targets[0].vault.id`, `targets[1].vault.id`, `targets[2].vault.id`, `targets[3].vault.id`, `targets[4].vault.id`, `targets[5].vault.id`)
@@ -27,6 +28,7 @@ let prior_pairs = {{
 }};
 
 @index=1password_v3
+@scnr.source_type:'1password'
 context.account.id:*
 action='vault-item.broker'
 | eval vault_id = coalesce(`targets[0].vault.id`, `targets[1].vault.id`, `targets[2].vault.id`, `targets[3].vault.id`, `targets[4].vault.id`, `targets[5].vault.id`)

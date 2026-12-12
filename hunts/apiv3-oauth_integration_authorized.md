@@ -19,6 +19,7 @@ let start = timerange.start(@@timerange);
 let prior_clients = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-90 * seconds_per_day)), start])
   @index=1password_v3
+  @scnr.source_type:'1password'
   context.account.id:*
   action='oauth-grant.create'
   | eval client_id = coalesce(`targets[0].oauth_grant.client_id`, `targets[1].oauth_grant.client_id`, `targets[2].oauth_grant.client_id`, `targets[3].oauth_grant.client_id`, `targets[4].oauth_grant.client_id`, `targets[5].oauth_grant.client_id`)
@@ -27,6 +28,7 @@ let prior_clients = {{
 }};
 
 @index=1password_v3
+@scnr.source_type:'1password'
 context.account.id:*
 action='oauth-grant.create'
 | eval client_id = coalesce(`targets[0].oauth_grant.client_id`, `targets[1].oauth_grant.client_id`, `targets[2].oauth_grant.client_id`, `targets[3].oauth_grant.client_id`, `targets[4].oauth_grant.client_id`, `targets[5].oauth_grant.client_id`)

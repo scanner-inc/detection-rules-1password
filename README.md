@@ -43,9 +43,13 @@ which 1Password's Security Operations team publishes in Sigma. Every rule and fi
 
 ### Scoping to v3 data
 
-v3 events carry `context.account.id`, and v1/v2 events don't, so every `apiv3-` rule starts with
-`context.account.id:*`. If your index rule gives v3 data its own `@scnr.source_type`, you can replace that
-line with the source type filter.
+Every `apiv3-` rule starts with two lines:
+
+- `@scnr.source_type:'1password'` limits the rule to 1Password logs, so it doesn't scan every index. The `:` is
+  a token match, so it covers every `1password:*` source type: `1password:audit` today, and a v3 source type
+  once Scanner adds one.
+- `context.account.id:*` keeps only Events API v3 events. v3 events carry this field, and the v1/v2 events
+  that the rules above read don't.
 
 Set the timestamp field of the index rule that holds v3 data to `create_time`, the time the event happened.
 Scanner's 1Password index rule defaults to `.timestamp`, a v1/v2 field that v3 events don't have, and the

@@ -5,7 +5,7 @@ description: |-
   Detects a user's two-factor authentication being disabled or a passkey being deleted. An attacker who controls an account can remove the owner's factor and enroll their own.
 
   ## Data
-  Reads 1Password Events API v3 audit events (the unified audit log). The `context.account.id:*` line scopes the rule to v3 events.
+  Reads 1Password Events API v3 audit events (the unified audit log). `@scnr.source_type:'1password'` limits the rule to 1Password logs, and `context.account.id:*` to v3 events.
 
   ## False Positives
   - A user removing an old authenticator or passkey after replacing a phone or security key
@@ -17,6 +17,7 @@ description: |-
   Migrated from 1Password SecOps Sigma rule `560fa650-ddb9-4137-90a4-311b3ef1f88a` (1Password User MFA or Passkey Removed).
 severity: Medium
 query_text: |-
+  @scnr.source_type:'1password'
   context.account.id:*
   action=('user.mfa.disable' 'user.passkey.delete')
   | stats
@@ -39,17 +40,23 @@ tests:
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"user.mfa.disable","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com","factor":"totp"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"user.mfa.disable","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com","factor":"totp"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Fires on user.passkey.delete
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"user.passkey.delete","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com","factor":"totp"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"user.passkey.delete","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com","factor":"totp"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Does not fire on user.mfa.enable
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"user.mfa.enable","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com","factor":"totp"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"user.mfa.enable","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com","factor":"totp"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not fire on another log source
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"aws:cloudtrail"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"user.mfa.disable","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com","factor":"totp"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: false

@@ -19,12 +19,14 @@ let start = timerange.start(@@timerange);
 let prior_exporters = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
+  @scnr.source_type:'1password'
   context.account.id:*
   action='report.export'
   | stats count() as priorEvents by actor.id
 }};
 
 @index=1password_v3
+@scnr.source_type:'1password'
 context.account.id:*
 action='report.export'
 | stats

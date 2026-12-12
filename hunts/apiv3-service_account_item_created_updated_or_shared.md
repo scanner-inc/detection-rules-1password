@@ -20,6 +20,7 @@ let hour_ns = 60 * 60 * 1000 * 1000 * 1000;
 let sa_baseline = {{
   from(timerange=[datetime.add(start, timedelta.seconds(-28 * seconds_per_day)), start])
   @index=1password_v3
+  @scnr.source_type:'1password'
   context.account.id:*
   actor.type='service-account'
   action=('vault-item.create' 'vault-item.update' 'vault-item.share')
@@ -33,6 +34,7 @@ let sa_baseline = {{
 }};
 
 @index=1password_v3
+@scnr.source_type:'1password'
 context.account.id:*
 actor.type='service-account'
 action=('vault-item.create' 'vault-item.update' 'vault-item.share')

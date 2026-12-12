@@ -9,7 +9,7 @@ description: |-
   - `example-sensitive-vault-id-1`, `example-sensitive-vault-id-2`: replace with the IDs of the vaults that hold your most sensitive secrets.
 
   ## Data
-  Reads 1Password Events API v3 audit events (the unified audit log). The `context.account.id:*` line scopes the rule to v3 events.
+  Reads 1Password Events API v3 audit events (the unified audit log). `@scnr.source_type:'1password'` limits the rule to 1Password logs, and `context.account.id:*` to v3 events.
 
   ## False Positives
   - Planned onboarding or offboarding of vault members by the vault's owners
@@ -22,6 +22,7 @@ description: |-
   Migrated from 1Password SecOps Sigma rule `fc45494b-75cd-42b9-bfa5-a448db978c1c` (1Password Access Granted or Changed on Sensitive Vault).
 severity: Medium
 query_text: |-
+  @scnr.source_type:'1password'
   context.account.id:*
   action=('vault.access.grant' 'vault.access.update')
   targets[*].vault.id=('example-sensitive-vault-id-1' 'example-sensitive-vault-id-2')
@@ -44,23 +45,29 @@ tests:
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.grant","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}},{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.grant","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}},{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Fires on vault.access.update
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.update","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}},{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.update","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}},{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Does not fire on vault.access.revoke
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.revoke","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}},{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.revoke","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}},{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: false
   - name: Does not fire for another vault
     now_timestamp: "2026-12-01T00:10:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
-      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.grant","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"VAULT-OTHER","vault":{"id":"VAULT-OTHER"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.grant","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"VAULT-OTHER","vault":{"id":"VAULT-OTHER"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not fire on another log source
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"aws:cloudtrail"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"vault.access.grant","category":"vault","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"example-sensitive-vault-id-1","vault":{"id":"example-sensitive-vault-id-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}},{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: false
