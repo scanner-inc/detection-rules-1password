@@ -4,6 +4,8 @@ enabled: Staging
 description: |-
   Detects one actor suspending or deleting 10 or more users within an hour. An attacker with administrator access can lock people out of the account to disrupt the business or slow down the response to an intrusion. The correlation groups by `actor.id` because automated provisioning actors have no email address. Default threshold: 10 or more suspensions or deletions by one actor in 1 hour. Set the threshold in the final `where` clause and the window with `time_range_s` for your environment.
 
+  The Sigma rule groups by `actor.id` only. This rule also groups by the account and keeps `actor.email` for display.
+
   ## Data
   Reads 1Password Events API v3 audit events (the unified audit log). The `context.account.id:*` line scopes the rule to v3 events.
 
@@ -24,7 +26,7 @@ query_text: |-
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
       count() as usersRemoved
-      by actor.id
+      by actor.id, actor.email, context.account.id
   | where usersRemoved >= 10
 time_range_s: 3600
 run_frequency_s: 300
@@ -36,6 +38,9 @@ alert_template:
   info:
     - label: Actor
       value: "{{@alert.results_table.rows[0].actor.id}}"
+      use_for_dedup: true
+    - label: Account
+      value: "{{@alert.results_table.rows[0].context.account.id}}"
       use_for_dedup: true
 tags:
   - source.1password

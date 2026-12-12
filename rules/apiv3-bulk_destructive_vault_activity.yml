@@ -4,6 +4,8 @@ enabled: Staging
 description: |-
   Detects one actor performing 10 or more destructive actions on vaults, items or groups within an hour. A burst of deletes, purges or access revocations can mean an attacker or departing insider is destroying data or locking others out. Default threshold: 10 or more events from one actor in 1 hour. Set the threshold in the final `where` clause and the window with `time_range_s` for your environment.
 
+  The Sigma rule groups by `actor.email` only. This rule groups by `actor.id` and the account instead, so actors without an email address, such as system or provisioning actors, and activity in different 1Password accounts are counted separately. `actor.email` is kept for display.
+
   ## Data
   Reads 1Password Events API v3 audit events (the unified audit log). The `context.account.id:*` line scopes the rule to v3 events.
 
@@ -23,7 +25,7 @@ query_text: |-
       min(@scnr.datetime) as firstTime,
       max(@scnr.datetime) as lastTime,
       count() as destructiveActions
-      by actor.email
+      by actor.id, actor.email, context.account.id
   | where destructiveActions >= 10
 time_range_s: 3600
 run_frequency_s: 300
@@ -34,7 +36,10 @@ dedup_window_s: 3600
 alert_template:
   info:
     - label: Actor
-      value: "{{@alert.results_table.rows[0].actor.email}}"
+      value: "{{@alert.results_table.rows[0].actor.id}}"
+      use_for_dedup: true
+    - label: Account
+      value: "{{@alert.results_table.rows[0].context.account.id}}"
       use_for_dedup: true
 tags:
   - source.1password
@@ -69,4 +74,19 @@ tests:
       {"@scnr":{"datetime":"2026-12-01T00:48:06.000Z"},"id":"evt-20261201T004806000Z","create_time":"2026-12-01T00:48:06.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
       {"@scnr":{"datetime":"2026-12-01T00:54:07.000Z"},"id":"evt-20261201T005407000Z","create_time":"2026-12-01T00:54:07.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
       {"@scnr":{"datetime":"2026-12-01T01:00:08.000Z"},"id":"evt-20261201T010008000Z","create_time":"2026-12-01T01:00:08.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not add up actors without an email address
+    now_timestamp: "2026-12-01T01:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:15:00.000Z"},"id":"evt-20261201T001500000Z","create_time":"2026-12-01T00:15:00.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-1","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:15:01.000Z"},"id":"evt-20261201T001501000Z","create_time":"2026-12-01T00:15:01.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-1","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:15:02.000Z"},"id":"evt-20261201T001502000Z","create_time":"2026-12-01T00:15:02.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-1","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:15:03.000Z"},"id":"evt-20261201T001503000Z","create_time":"2026-12-01T00:15:03.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-1","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:15:04.000Z"},"id":"evt-20261201T001504000Z","create_time":"2026-12-01T00:15:04.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-1","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:20:00.000Z"},"id":"evt-20261201T002000000Z","create_time":"2026-12-01T00:20:00.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-2","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:20:01.000Z"},"id":"evt-20261201T002001000Z","create_time":"2026-12-01T00:20:01.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-2","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:20:02.000Z"},"id":"evt-20261201T002002000Z","create_time":"2026-12-01T00:20:02.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-2","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:20:03.000Z"},"id":"evt-20261201T002003000Z","create_time":"2026-12-01T00:20:03.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-2","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:20:04.000Z"},"id":"evt-20261201T002004000Z","create_time":"2026-12-01T00:20:04.000Z","action":"vault-item.purge","category":"vault-item","actor":{"id":"SYSTEM-2","type":"system","name":"System"},"targets":[{"type":"vault","id":"VAULT-1","vault":{"id":"VAULT-1"}},{"type":"vault-item","id":"ITEM-1","vault_item":{"id":"ITEM-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: false
