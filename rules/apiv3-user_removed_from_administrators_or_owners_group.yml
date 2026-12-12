@@ -5,7 +5,7 @@ description: |-
   Detects a user being removed from the Administrators or Owners group. An attacker who controls an administrator account can remove the legitimate administrators and owners so they cannot respond.
 
   ## Configuration
-  This rule ships with example values that never match real data. Before you promote it to Active, replace them in `query_text`:
+  This rule ships with example values that never match real data. Before you promote it to Active, replace them everywhere in this file, in `query_text` and in the tests, for example with find-and-replace. The tests use the same example values, and a test that no longer matches the query fails validation, which blocks the whole repository from syncing. If you have fewer values than the examples, point any test that used a removed value at one of yours.
   - `example-administrators-group-id`: replace with the ID of the Administrators group in each of your accounts.
   - `example-owners-group-id`: replace with the ID of the Owners group in each of your accounts.
 

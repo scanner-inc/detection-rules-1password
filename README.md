@@ -61,7 +61,11 @@ v3 events list affected objects in a `targets` array. The rules match any elemen
 
 16 rules match on values only you know, such as your most sensitive vaults or
 your owners' email addresses. They ship with example values that never match real data, and each rule's
-description lists what to replace. To set them, fork this repository and edit `query_text`.
+description lists what to replace. To set them, fork this repository and replace the example values
+everywhere in each rule file, in `query_text` and in the tests, for example with find-and-replace. The tests use
+the same example values, and a test that no longer matches its query fails validation, which blocks the whole
+repository from syncing. If you have fewer values than the examples, point any test that used a removed value
+at one of yours. For email domains, replace `example.com` and `example.org` throughout the file.
 
 | Example value | Replace with |
 | --- | --- |
@@ -70,7 +74,7 @@ description lists what to replace. To set them, fork this repository and edit `q
 | `owner@example.com`, `admin@example.com` | Email addresses of your owners and administrators |
 | `example-administrators-group-id` | The ID of the Administrators group in each account |
 | `example-owners-group-id` | The ID of the Owners group in each account |
-| `*@example.com`, `*@example.org` | Your email domains as wildcard patterns |
+| `example.com`, `example.org` (matched as `*@example.com`, `*@example.org`) | Your email domains |
 | `example-github-org` | Your GitHub organization names |
 | `example-service-account-id` | Actor IDs of service accounts that should only run from known hosts |
 | `192.0.2.10`, `192.0.2.11` | IP addresses of those hosts |
