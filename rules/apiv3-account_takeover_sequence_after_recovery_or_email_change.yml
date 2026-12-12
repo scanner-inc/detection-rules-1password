@@ -4,7 +4,7 @@ enabled: Staging
 description: |-
   Detects an account recovery, email change or Secret Key change, then a new device, then an export, all for the same user within 4 hours. Each step is common alone. Together they are an attacker's path: take control of the account, add a device they hold, then pull credentials out. The recovery event names the recovered user in `targets[].user.email`, because the actor is often the admin who ran it, so the rule keys the account-change step on the target user and the other steps on the actor.
 
-  The Sigma version uses a temporal correlation that does not enforce order. This Scanner version requires the steps in order: the first device step in the window comes after the first account change and before the last export. The rule runs every 5 minutes over a sliding window, so when an older device event precedes the account change, the sequence is caught once that event leaves the window. Like the Sigma version, it does not yet treat reveals across 3 or more vaults as the final step, which 1Password's full detection also does.
+  The Sigma version uses a temporal correlation that does not enforce order. This Scanner version requires the steps in order: the earliest or the latest device step in the window comes after the first account change and before the last export. The rule runs every minute over a sliding window, so it evaluates right after the export, before later device events arrive. It can miss a sequence only when other device events fall both before the account change and within the same minute after the export. Like the Sigma version, it does not yet treat reveals across 3 or more vaults as the final step, which 1Password's full detection also does.
 
   Default window: all three steps within 4 hours. Set the window with `time_range_s` for your environment.
 
@@ -38,13 +38,14 @@ query_text: |-
       max(@scnr.datetime) as lastTime,
       min(change_ns) as firstChangeNs,
       min(device_ns) as firstDeviceNs,
+      max(device_ns) as lastDeviceNs,
       max(export_ns) as lastExportNs,
       count() as eventCount
       by subject_email, context.account.id
-  | eval in_order = if(coalesce(firstChangeNs < firstDeviceNs and firstDeviceNs < lastExportNs, false), 1, 0)
+  | eval in_order = if(coalesce((firstChangeNs < firstDeviceNs and firstDeviceNs < lastExportNs) or (firstChangeNs < lastDeviceNs and lastDeviceNs < lastExportNs), false), 1, 0)
   | where in_order = 1
 time_range_s: 14400
-run_frequency_s: 300
+run_frequency_s: 60
 event_sink_keys:
   - high_severity_alerts
 dedup_window_s: 14400
@@ -102,6 +103,15 @@ tests:
       {"@scnr":{"datetime":"2026-12-01T01:30:00.000Z"},"id":"evt-20261201T013000000Z","create_time":"2026-12-01T01:30:00.000Z","action":"vault.export","category":"vault","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
       {"@scnr":{"datetime":"2026-12-01T02:00:00.000Z"},"id":"evt-20261201T020000000Z","create_time":"2026-12-01T02:00:00.000Z","action":"device.create","category":"device","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: false
+  - name: Fires when an unrelated device event comes just before the recovery
+    now_timestamp: "2026-12-01T00:05:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:01:00.000Z"},"id":"evt-20261201T000100000Z","create_time":"2026-12-01T00:01:00.000Z","action":"device.create","category":"device","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:02:00.000Z"},"id":"evt-20261201T000200000Z","create_time":"2026-12-01T00:02:00.000Z","action":"user.recovery.complete","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"helpdesk@example.com","name":"Helpdesk"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:03:00.000Z"},"id":"evt-20261201T000300000Z","create_time":"2026-12-01T00:03:00.000Z","action":"device.create","category":"device","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T00:04:00.000Z"},"id":"evt-20261201T000400000Z","create_time":"2026-12-01T00:04:00.000Z","action":"vault.export","category":"vault","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
   - name: Fires once an older device event leaves the window
     now_timestamp: "2026-12-01T04:25:00.000Z"
     dataset_format: RawJson
@@ -111,7 +121,7 @@ tests:
       {"@scnr":{"datetime":"2026-12-01T00:50:00.000Z"},"id":"evt-20261201T005000000Z","create_time":"2026-12-01T00:50:00.000Z","action":"device.create","category":"device","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
       {"@scnr":{"datetime":"2026-12-01T01:00:00.000Z"},"id":"evt-20261201T010000000Z","create_time":"2026-12-01T01:00:00.000Z","action":"vault.export","category":"vault","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
-  - name: Does not fire while the older device event is still in the window
+  - name: Fires when an older device event is still in the window
     now_timestamp: "2026-12-01T04:15:00.000Z"
     dataset_format: RawJson
     dataset_inline: |
@@ -119,7 +129,7 @@ tests:
       {"@scnr":{"datetime":"2026-12-01T00:40:00.000Z"},"id":"evt-20261201T004000000Z","create_time":"2026-12-01T00:40:00.000Z","action":"user.recovery.complete","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"helpdesk@example.com","name":"Helpdesk"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
       {"@scnr":{"datetime":"2026-12-01T00:50:00.000Z"},"id":"evt-20261201T005000000Z","create_time":"2026-12-01T00:50:00.000Z","action":"device.create","category":"device","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
       {"@scnr":{"datetime":"2026-12-01T01:00:00.000Z"},"id":"evt-20261201T010000000Z","create_time":"2026-12-01T01:00:00.000Z","action":"vault.export","category":"vault","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
-    expected_detection_result: false
+    expected_detection_result: true
   - name: Does not fire when the steps belong to different users
     now_timestamp: "2026-12-01T04:10:00.000Z"
     dataset_format: RawJson
