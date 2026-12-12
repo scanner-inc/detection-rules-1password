@@ -23,7 +23,7 @@ let ip_baseline = {{
   context.account.id:*
   action=('vault-item.concealed-field.reveal' 'vault-item.export')
   | eval
-      item_id = coalesce(`targets[0].vault_item.id`, `targets[1].vault_item.id`, `targets[2].vault_item.id`),
+      item_id = coalesce(`targets[0].vault_item.id`, `targets[1].vault_item.id`, `targets[2].vault_item.id`, `targets[3].vault_item.id`, `targets[4].vault_item.id`, `targets[5].vault_item.id`),
       bucket = math.floor(@scnr.time_ns / bucket_ns)
   | stats countdistinct(item_id) as items by context.location.ip_address, bucket
   | stats
@@ -38,7 +38,7 @@ let ip_baseline = {{
 context.account.id:*
 action=('vault-item.concealed-field.reveal' 'vault-item.export')
 | eval
-    item_id = coalesce(`targets[0].vault_item.id`, `targets[1].vault_item.id`, `targets[2].vault_item.id`),
+    item_id = coalesce(`targets[0].vault_item.id`, `targets[1].vault_item.id`, `targets[2].vault_item.id`, `targets[3].vault_item.id`, `targets[4].vault_item.id`, `targets[5].vault_item.id`),
     bucket = math.floor(@scnr.time_ns / bucket_ns)
 | stats
     min(@scnr.datetime) as firstTime,

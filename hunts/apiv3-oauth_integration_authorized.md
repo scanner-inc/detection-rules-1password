@@ -21,7 +21,7 @@ let prior_clients = {{
   @index=1password_v3
   context.account.id:*
   action='oauth-grant.create'
-  | eval client_id = coalesce(`targets[0].oauth_grant.client_id`, `targets[1].oauth_grant.client_id`, `targets[2].oauth_grant.client_id`)
+  | eval client_id = coalesce(`targets[0].oauth_grant.client_id`, `targets[1].oauth_grant.client_id`, `targets[2].oauth_grant.client_id`, `targets[3].oauth_grant.client_id`, `targets[4].oauth_grant.client_id`, `targets[5].oauth_grant.client_id`)
   | eval account_client = str.concat(str.concat(coalesce(context.account.id, ""), "|"), coalesce(client_id, ""))
   | stats count() as priorEvents by account_client
 }};
@@ -29,7 +29,7 @@ let prior_clients = {{
 @index=1password_v3
 context.account.id:*
 action='oauth-grant.create'
-| eval client_id = coalesce(`targets[0].oauth_grant.client_id`, `targets[1].oauth_grant.client_id`, `targets[2].oauth_grant.client_id`)
+| eval client_id = coalesce(`targets[0].oauth_grant.client_id`, `targets[1].oauth_grant.client_id`, `targets[2].oauth_grant.client_id`, `targets[3].oauth_grant.client_id`, `targets[4].oauth_grant.client_id`, `targets[5].oauth_grant.client_id`)
 | eval account_client = str.concat(str.concat(coalesce(context.account.id, ""), "|"), coalesce(client_id, ""))
 | stats
     min(@scnr.datetime) as firstTime,

@@ -39,6 +39,7 @@ alert_template:
       use_for_dedup: true
     - label: Account
       value: "{{@alert.results_table.rows[0].context.account.id}}"
+      use_for_dedup: true
 tags:
   - source.1password
   - tactics.ta0001.initial_access

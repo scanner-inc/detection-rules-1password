@@ -21,7 +21,7 @@ let prior_pairs = {{
   @index=1password_v3
   context.account.id:*
   action='vault-item.broker'
-  | eval vault_id = coalesce(`targets[0].vault.id`, `targets[1].vault.id`, `targets[2].vault.id`)
+  | eval vault_id = coalesce(`targets[0].vault.id`, `targets[1].vault.id`, `targets[2].vault.id`, `targets[3].vault.id`, `targets[4].vault.id`, `targets[5].vault.id`)
   | eval workload_vault = str.concat(str.concat(coalesce(actor.id, ""), "|"), coalesce(vault_id, ""))
   | stats count() as priorEvents by workload_vault
 }};
@@ -29,7 +29,7 @@ let prior_pairs = {{
 @index=1password_v3
 context.account.id:*
 action='vault-item.broker'
-| eval vault_id = coalesce(`targets[0].vault.id`, `targets[1].vault.id`, `targets[2].vault.id`)
+| eval vault_id = coalesce(`targets[0].vault.id`, `targets[1].vault.id`, `targets[2].vault.id`, `targets[3].vault.id`, `targets[4].vault.id`, `targets[5].vault.id`)
 | eval workload_vault = str.concat(str.concat(coalesce(actor.id, ""), "|"), coalesce(vault_id, ""))
 | stats
     min(@scnr.datetime) as firstTime,

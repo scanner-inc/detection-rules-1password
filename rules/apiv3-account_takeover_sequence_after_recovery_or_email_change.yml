@@ -29,7 +29,7 @@ query_text: |-
       is_device = if(action == "device.create" or action == "user.trusted-device.enroll", 1, 0),
       is_export = if(action == "vault-item.export" or action == "vault.export", 1, 0)
   | eval
-      subject_email = if(is_change == 1, coalesce(`targets[0].user.email`, `targets[1].user.email`, `targets[2].user.email`, actor.email), actor.email),
+      subject_email = if(is_change == 1, coalesce(`targets[0].user.email`, `targets[1].user.email`, `targets[2].user.email`, `targets[3].user.email`, `targets[4].user.email`, `targets[5].user.email`, actor.email), actor.email),
       change_ns = if(is_change == 1, @scnr.time_ns, null),
       device_ns = if(is_device == 1, @scnr.time_ns, null),
       export_ns = if(is_export == 1, @scnr.time_ns, null)
@@ -56,6 +56,7 @@ alert_template:
       use_for_dedup: true
     - label: Account
       value: "{{@alert.results_table.rows[0].context.account.id}}"
+      use_for_dedup: true
 tags:
   - source.1password
   - tactics.ta0003.persistence
@@ -78,6 +79,14 @@ tests:
       {"@scnr":{"datetime":"2026-12-01T00:30:00.000Z"},"id":"evt-20261201T003000000Z","create_time":"2026-12-01T00:30:00.000Z","action":"email-change.complete","category":"email-change","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
       {"@scnr":{"datetime":"2026-12-01T00:40:00.000Z"},"id":"evt-20261201T004000000Z","create_time":"2026-12-01T00:40:00.000Z","action":"user.trusted-device.enroll","category":"user","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
       {"@scnr":{"datetime":"2026-12-01T00:50:00.000Z"},"id":"evt-20261201T005000000Z","create_time":"2026-12-01T00:50:00.000Z","action":"vault-item.export","category":"vault-item","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires when the recovered user is the fifth target
+    now_timestamp: "2026-12-01T04:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:30:00.000Z"},"id":"evt-20261201T003000000Z","create_time":"2026-12-01T00:30:00.000Z","action":"user.recovery.complete","category":"user","actor":{"id":"ACTOR-ALICE","type":"user","email":"helpdesk@example.com","name":"Helpdesk"},"targets":[{"type":"account","id":"ACCOUNT-1","account":{"id":"ACCOUNT-1"}},{"type":"group","id":"G-1","group":{"id":"G-1"}},{"type":"device","id":"D-0","device":{"id":"D-0"}},{"type":"vault","id":"V-1","vault":{"id":"V-1"}},{"type":"user","id":"USER-2","user":{"id":"USER-2","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T01:00:00.000Z"},"id":"evt-20261201T010000000Z","create_time":"2026-12-01T01:00:00.000Z","action":"device.create","category":"device","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+      {"@scnr":{"datetime":"2026-12-01T02:00:00.000Z"},"id":"evt-20261201T020000000Z","create_time":"2026-12-01T02:00:00.000Z","action":"vault.export","category":"vault","actor":{"id":"USER-2","type":"user","email":"bob@example.com","name":"Bob"},"targets":[],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
     expected_detection_result: true
   - name: Does not fire without the device step
     now_timestamp: "2026-12-01T04:10:00.000Z"
