@@ -1,0 +1,65 @@
+# schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
+name: apiv3-1Password User Added to Owners Group
+description: |-
+  Detects a user being added to the Owners group, which grants full control of the 1Password account.
+
+  ## Configuration
+  This rule ships with example values that never match real data. Before you promote it to Active, replace them everywhere in this file, in `query_text` and in the tests, for example with find-and-replace. The tests use the same example values, and a test that no longer matches the query fails validation, which blocks the whole repository from syncing. If you have fewer values than the examples, point any test that used a removed value at one of yours.
+  - `example-owners-group-id`: replace with the ID of the Owners group in each of your accounts.
+
+  ## Data
+  Reads 1Password Events API v3 audit events (the unified audit log). `@scnr.source_type:'1password'` limits the rule to 1Password logs, and `context.account.id:*` to v3 events.
+
+  ## False Positives
+  - A planned ownership change
+
+  ## References
+  - https://www.1password.dev/events-api/v3/audit-events
+  - https://github.com/1Password/1password-secops-detections/blob/main/epm/detections/groups/user_added_to_owners_group.yml
+
+  Migrated from 1Password SecOps Sigma rule `37250e11-641b-4fa3-bb40-28deb91b721c` (1Password User Added to Owners Group).
+severity: Critical
+query_text: |-
+  @scnr.source_type:'1password'
+  context.account.id:*
+  action='group.access.grant'
+  targets[*].group.id=('example-owners-group-id')
+  | stats
+      min(@scnr.datetime) as firstTime,
+      max(@scnr.datetime) as lastTime,
+      count() as eventCount
+      by actor.email, actor.id, action, context.location.ip_address, context.account.id
+time_range_s: 300
+run_frequency_s: 60
+event_sink_keys:
+  - critical_severity_alerts
+tags:
+  - source.1password
+  - tactics.ta0003.persistence
+  - tactics.ta0004.privilege_escalation
+  - techniques.t1098.account_manipulation
+tests:
+  - name: Fires on group.access.grant
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"group.access.grant","category":"group","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"group","id":"example-owners-group-id","group":{"id":"example-owners-group-id","name":"Group"}},{"type":"user","id":"USER-9","user":{"id":"USER-9","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Does not fire on group.access.revoke
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"group.access.revoke","category":"group","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"group","id":"example-owners-group-id","group":{"id":"example-owners-group-id","name":"Group"}},{"type":"user","id":"USER-9","user":{"id":"USER-9","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not fire for another group
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"group.access.grant","category":"group","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"group","id":"engineering-group-id","group":{"id":"engineering-group-id","name":"Group"}},{"type":"user","id":"USER-9","user":{"id":"USER-9","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not fire on another log source
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"aws:cloudtrail"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"group.access.grant","category":"group","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"group","id":"example-owners-group-id","group":{"id":"example-owners-group-id","name":"Group"}},{"type":"user","id":"USER-9","user":{"id":"USER-9","email":"bob@example.com"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false

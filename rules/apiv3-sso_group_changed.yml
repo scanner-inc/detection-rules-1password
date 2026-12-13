@@ -1,0 +1,60 @@
+# schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
+name: apiv3-1Password SSO Group Added or Removed
+description: |-
+  Detects a group being added to or removed from Unlock with SSO, which changes who signs in through the identity provider and who falls back to a password.
+
+  ## Data
+  Reads 1Password Events API v3 audit events (the unified audit log). `@scnr.source_type:'1password'` limits the rule to 1Password logs, and `context.account.id:*` to v3 events.
+
+  ## False Positives
+  - Routine SSO group administration
+
+  ## References
+  - https://www.1password.dev/events-api/v3/audit-events
+  - https://github.com/1Password/1password-secops-detections/blob/main/epm/detections/sso_settings/sso_group_changed.yml
+
+  Migrated from 1Password SecOps Sigma rule `870a90aa-7337-4d77-bc10-e911b40cf74a` (1Password SSO Group Added or Removed).
+severity: Medium
+query_text: |-
+  @scnr.source_type:'1password'
+  context.account.id:*
+  action=('sso-settings.group.add' 'sso-settings.group.delete')
+  | stats
+      min(@scnr.datetime) as firstTime,
+      max(@scnr.datetime) as lastTime,
+      count() as eventCount
+      by actor.email, actor.id, action, context.location.ip_address, context.account.id
+time_range_s: 300
+run_frequency_s: 60
+event_sink_keys:
+  - medium_severity_alerts
+tags:
+  - source.1password
+  - tactics.ta0005.defense_evasion
+  - tactics.ta0004.privilege_escalation
+  - techniques.t1484.domain_policy_modification
+tests:
+  - name: Fires on sso-settings.group.add
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"sso-settings.group.add","category":"sso-settings","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"group","id":"GROUP-5","group":{"id":"GROUP-5"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Fires on sso-settings.group.delete
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"sso-settings.group.delete","category":"sso-settings","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"group","id":"GROUP-5","group":{"id":"GROUP-5"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Does not fire on sso-settings.update
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"sso-settings.update","category":"sso-settings","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"group","id":"GROUP-5","group":{"id":"GROUP-5"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not fire on another log source
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"aws:cloudtrail"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"sso-settings.group.add","category":"sso-settings","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"group","id":"GROUP-5","group":{"id":"GROUP-5"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false

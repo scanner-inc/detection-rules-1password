@@ -1,0 +1,53 @@
+# schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
+name: apiv3-1Password Account Firewall Rules Changed
+description: |-
+  Detects the account's firewall rules being changed. Firewall rules decide which locations and IP addresses can sign in, so an attacker can loosen them to allow their own location or remove a block that keeps them out.
+
+  ## Data
+  Reads 1Password Events API v3 audit events (the unified audit log). `@scnr.source_type:'1password'` limits the rule to 1Password logs, and `context.account.id:*` to v3 events.
+
+  ## False Positives
+  - An administrator updating allowed locations or IP ranges, for example after an office move
+
+  ## References
+  - https://www.1password.dev/events-api/v3/audit-events
+  - https://github.com/1Password/1password-secops-detections/blob/main/epm/detections/accounts/account_firewall_rules_changed.yml
+
+  Migrated from 1Password SecOps Sigma rule `4caa7cd7-4dd3-4006-b327-e860fb49d519` (1Password Account Firewall Rules Changed). The Sigma rule also tags MITRE ATT&CK T1685, which Scanner's tag list does not include yet, so the closest Scanner tags are used.
+severity: Medium
+query_text: |-
+  @scnr.source_type:'1password'
+  context.account.id:*
+  action='account.firewall-rules.update'
+  | stats
+      min(@scnr.datetime) as firstTime,
+      max(@scnr.datetime) as lastTime,
+      count() as eventCount
+      by actor.email, actor.id, action, context.location.ip_address, context.account.id
+time_range_s: 300
+run_frequency_s: 60
+event_sink_keys:
+  - medium_severity_alerts
+tags:
+  - source.1password
+  - tactics.ta0005.defense_evasion
+  - techniques.t1562.impair_defenses
+tests:
+  - name: Fires on account.firewall-rules.update
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"account.firewall-rules.update","category":"account","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"account","id":"ACCOUNT-1","account":{"id":"ACCOUNT-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: true
+  - name: Does not fire on account.update
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"1password:audit"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"account.update","category":"account","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"account","id":"ACCOUNT-1","account":{"id":"ACCOUNT-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
+  - name: Does not fire on another log source
+    now_timestamp: "2026-12-01T00:10:00.000Z"
+    dataset_format: RawJson
+    dataset_inline: |
+      {"@scnr":{"datetime":"2026-12-01T00:08:00.000Z","source_type":"aws:cloudtrail"},"id":"evt-20261201T000800000Z","create_time":"2026-12-01T00:08:00.000Z","action":"account.firewall-rules.update","category":"account","actor":{"id":"ACTOR-ALICE","type":"user","email":"alice@example.com","name":"Alice"},"targets":[{"type":"account","id":"ACCOUNT-1","account":{"id":"ACCOUNT-1"}}],"context":{"account":{"id":"ACCOUNT-1","name":"Example Corp"},"location":{"ip_address":"198.51.100.20","region_code":"US-CA","city":"San Francisco"},"client":{"name":"1Password for Mac","version":"8.11.0"},"session":{"id":"SESSION-1"}}}
+    expected_detection_result: false
