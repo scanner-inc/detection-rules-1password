@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Break-Glass Item Exported or Shared
-enabled: Staging
 description: |-
   Detects export or sharing of an item that holds a break-glass credential, meaning the credential may now exist outside 1Password. There is no routine reason to export or share an emergency credential.
 

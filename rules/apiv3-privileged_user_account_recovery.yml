@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Account Recovery for Privileged User
-enabled: Staging
 description: |-
   Detects account recovery being started or completed for a member of the Owners or Administrators group. A recovery gives the user a new password and Secret Key with their vault access intact, so a help desk tricked into recovering a privileged account hands an attacker control of the whole 1Password account.
 

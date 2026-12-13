@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Excessive Item Sharing by User
-enabled: Staging
 description: |-
   Detects one user sharing more than 10 items within an hour. Bulk sharing can mean someone is moving credentials out of 1Password to a place they control. Default threshold: more than 10 shares by one user in 1 hour. Set the threshold in the final `where` clause and the window with `time_range_s` for your environment.
 

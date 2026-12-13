@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Policy Template Weakened or Removed
-enabled: Staging
 description: |-
   Detects a policy template being made overridable, a policy being removed from a template, a template being removed from a child account, or a template being deleted. Each one lets child accounts run without the policies the parent account set, so an attacker can use them to weaken security across every account the template covers.
 

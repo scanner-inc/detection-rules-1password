@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Suspended User Reactivated
-enabled: Staging
 description: |-
   Detects a suspended user being reactivated. Reactivating a departed employee's account gives back access to every vault the account could reach, which an attacker or insider can use to keep a foothold that looks like a dormant, trusted user.
 

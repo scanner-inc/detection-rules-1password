@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password OAuth Application Created or Changed
-enabled: Staging
 description: |-
   Detects an OAuth application connected to the account being created or updated, or its client credentials being changed. An attacker with administrator access can add an application, or change an existing one, to keep a path into the account that survives password and session resets.
 

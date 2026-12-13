@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Bulk User Suspension or Deletion
-enabled: Staging
 description: |-
   Detects one actor suspending or deleting 10 or more users within an hour. An attacker with administrator access can lock people out of the account to disrupt the business or slow down the response to an intrusion. The correlation groups by `actor.id` because automated provisioning actors have no email address. Default threshold: 10 or more suspensions or deletions by one actor in 1 hour. Set the threshold in the final `where` clause and the window with `time_range_s` for your environment.
 

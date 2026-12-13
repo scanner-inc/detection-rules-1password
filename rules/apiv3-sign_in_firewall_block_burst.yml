@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Sign-In Firewall Block Burst
-enabled: Staging
 description: |-
   Detects 5 or more sign-ins for the same user blocked or reported by a firewall rule within an hour, which can mean someone with the user's credentials is signing in from a location you do not allow. Default threshold: 5 or more blocks or reports for one user in 1 hour. Set the threshold in the final `where` clause and the window with `time_range_s` for your environment.
 

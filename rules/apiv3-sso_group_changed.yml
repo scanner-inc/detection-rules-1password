@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password SSO Group Added or Removed
-enabled: Staging
 description: |-
   Detects a group being added to or removed from Unlock with SSO, which changes who signs in through the identity provider and who falls back to a password.
 

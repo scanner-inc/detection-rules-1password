@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password SSO Configuration Changed
-enabled: Staging
 description: |-
   Detects Unlock with SSO being enabled, disabled or updated. An attacker can repoint SSO trust to an identity provider they control or weaken SSO enforcement.
 

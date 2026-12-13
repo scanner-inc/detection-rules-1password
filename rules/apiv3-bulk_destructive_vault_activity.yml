@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Bulk Destructive Vault Activity
-enabled: Staging
 description: |-
   Detects one actor performing 10 or more destructive actions on vaults, items or groups within an hour. A burst of deletes, purges or access revocations can mean an attacker or departing insider is destroying data or locking others out. Default threshold: 10 or more events from one actor in 1 hour. Set the threshold in the final `where` clause and the window with `time_range_s` for your environment.
 

@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password User MFA or Passkey Removed
-enabled: Staging
 description: |-
   Detects a user's two-factor authentication being disabled or a passkey being deleted. An attacker who controls an account can remove the owner's factor and enroll their own.
 

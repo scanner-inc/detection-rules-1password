@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Agentic Autofill Grant from Sensitive Vault
-enabled: Staging
 description: |-
   Detects an item from a vault that holds your most sensitive secrets being granted to an AI agent through agentic autofill.
 

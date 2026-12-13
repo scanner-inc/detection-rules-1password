@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Account Firewall Rules Changed
-enabled: Staging
 description: |-
   Detects the account's firewall rules being changed. Firewall rules decide which locations and IP addresses can sign in, so an attacker can loosen them to allow their own location or remove a block that keeps them out.
 

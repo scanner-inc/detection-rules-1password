@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password MSP Link or Federated Session into Account
-enabled: Staging
 description: |-
   Detects a managed service provider (MSP) link or integration being set up, a federated session being launched, or managed account permissions being changed. These give an outside organization access to the account. Accounts that do not use an MSP should never see these events.
 

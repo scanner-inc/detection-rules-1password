@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Vault Purged
-enabled: Staging
 description: |-
   Detects an irreversible purge of a vault. Purges cannot be undone, so an attacker can use them to destroy data or remove evidence.
 

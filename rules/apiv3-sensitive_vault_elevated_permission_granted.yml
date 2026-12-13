@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Elevated Permission Granted on Sensitive Vault
-enabled: Staging
 description: |-
   Detects a user or group gaining the manage, export or reveal-password permission on a vault that holds your most sensitive secrets. An attacker or insider who grants these rights keeps durable access to the vault's secrets.
 

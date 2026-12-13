@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Account Takeover Sequence After Recovery or Email Change
-enabled: Staging
 description: |-
   Detects an account recovery, email change or Secret Key change, then a new device, then an export, all for the same user within 4 hours. Each step is common alone. Together they are an attacker's path: take control of the account, add a device they hold, then pull credentials out. The recovery event names the recovered user in `targets[].user.email`, because the actor is often the admin who ran it, so the rule keys the account-change step on the target user and the other steps on the actor.
 

@@ -36,8 +36,9 @@ which 1Password's Security Operations team publishes in Sigma. Every rule and fi
 `apiv3-` so it is easy to tell apart from the rules above, which read the v1/v2 Events API
 (`@scnr.source_type="1password:audit"`).
 
-- **45 detection rules** in `rules/`, all set to `enabled: Staging`. Watch `_detections` for a
-  few days, then promote each rule to `Active`.
+- **45 detection rules** in `rules/`. Like the rules above, they set no `enabled` state, so
+  each starts in the state you choose when you add them. Start them in Staging, watch `_detections`
+  for a few days, then make each rule Active.
 - **7 threat hunts** in [`hunts/`](hunts/README.md), written in Scanner's query language. They
   add the first-seen and baseline logic that Sigma can't express.
 

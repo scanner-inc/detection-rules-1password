@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Email Notification Recipient Removed
-enabled: Staging
 description: |-
   Detects a recipient being removed from the account's email notification settings. An attacker can remove security contacts so that alerts about their activity go unseen.
 

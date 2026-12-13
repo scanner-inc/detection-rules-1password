@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Account Security Policy Weakened
-enabled: Staging
 description: |-
   Detects an account policy being weakened: failed sign-in restrictions turned off, the account password policy lowered to minimum, phishing detection turned off, item sharing opened to anyone, enforced vault default permissions turned off, or a security settings preset turned off.
 

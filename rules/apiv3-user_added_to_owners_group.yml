@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password User Added to Owners Group
-enabled: Staging
 description: |-
   Detects a user being added to the Owners group, which grants full control of the 1Password account.
 

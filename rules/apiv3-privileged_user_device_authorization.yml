@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Device Authorization for Privileged User
-enabled: Staging
 description: |-
   Detects a device being added, updated, reauthorized, or enrolled as a trusted device for a member of the Owners or Administrators group. An attacker who takes over a privileged account usually adds a device they hold.
 

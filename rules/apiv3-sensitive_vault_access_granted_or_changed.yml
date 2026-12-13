@@ -1,6 +1,5 @@
 # schema: https://scanner.dev/schema/scanner-detection-rule.v1.json
 name: apiv3-1Password Access Granted or Changed on Sensitive Vault
-enabled: Staging
 description: |-
   Detects a user or group being granted access, or having its access changed, on a vault that holds your most sensitive secrets. Access to these vaults lets someone read or change the secrets in them, and the change looks like routine administration.
 
